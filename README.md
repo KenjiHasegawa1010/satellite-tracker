@@ -1,47 +1,53 @@
 # Satellite Tracker
 
-**日本語** · [English](README.en.md)
+**English** · [日本語](README.ja.md)
 
-衛星の現在位置、観測地点からの方位・仰角、肉眼可視の目安と通過予報を表示する静的 Web アプリです。
+A static web dashboard for tracking satellites, checking their position and viewing estimated naked-eye visibility and upcoming passes from an observer location.
 
-## 起動
+## Run locally
 
-Node.js 22 以降を用意し、リポジトリ直下で実行します。
+Install Node.js 22 or later and run the following from the repository root.
 
 ```sh
 npm start
 ```
 
-ブラウザで http://localhost:8080 を開きます。外部ライブラリ、地図タイル、CelesTrak の取得にインターネット接続が必要です。
+Open http://localhost:8080 in your browser. On Windows PowerShell, use `npm.cmd start` if script execution is blocked. You can also run `node server.js` directly.
 
-## GitHub Pages
+An internet connection is required for the external libraries, map tiles and CelesTrak data.
 
-リポジトリにこのフォルダーの内容を配置し、Settings → Pages → Build and deployment で「Deploy from a branch」を選択します。公開するブランチのルートを指定してください。ビルドは不要です。位置情報は HTTPS または localhost で利用できます。
+## Deploy with GitHub Pages
 
-## 使い方
+In the repository, open **Settings → Pages → Build and deployment**. Select **Deploy from a branch**, choose the desired branch and its root folder, then save. No build step is required. Geolocation requires HTTPS or localhost.
 
-衛星を選択すると CelesTrak から TLE を取得します。取得失敗時は再試行するか、軌道データ欄からチェックサム付き TLE を手動入力してください。手動入力は衛星選択を変更すると解除されます。観測地点は緯度・経度・高度（km）の入力または位置情報で設定できます。
+## Usage
 
-## 計算と制約
+Select a satellite to fetch its two-line element set (TLE) from CelesTrak. If fetching fails, retry or enter a checksum-valid TLE in the orbit data panel. Changing the satellite selection replaces manually entered data.
 
-衛星位置には satellite.js の SGP4 を使用します。太陽位置と地球影は近似です。可視候補は仰角 10° 以上、太陽高度 −6° 以下、地球影の外という条件で判定します。予報は 30 秒間隔で 24 時間を調べます。天候、衛星の明るさ、遮蔽物は考慮しません。実際の可視性は保証されません。古い TLE ほど誤差が増えます。
+Set the observer location using latitude, longitude and altitude in kilometers, or request your current location.
 
-位置情報はアプリから CelesTrak に送信しません。地図タイルの取得先には閲覧中の地図領域に対応するリクエストが送信されます。TLE はセッション内にのみキャッシュします。
+## Calculations and limitations
 
-## 開発
+Satellite positions use SGP4 through satellite.js. Sun positions and Earth shadows are approximations. A visibility candidate requires an elevation of at least 10°, a solar elevation of −6° or lower at the observer, and a satellite outside Earth's shadow.
+
+The forecast samples the next 24 hours at 30-second intervals. Weather, satellite brightness and obstructions are not modeled. Actual visibility is not guaranteed. Older TLEs generally produce larger errors.
+
+The app does not send observer coordinates to CelesTrak. Map tile requests reveal the viewed map area to the tile provider. TLEs are cached only for the current session.
+
+## Development
 
 ```sh
 npm run check
 ```
 
-計算処理の単体テストと構文チェックを実行します。GitHub Actions でも push と pull request 時に実行します。
+This runs syntax checks and unit tests. GitHub Actions runs the same checks on pushes and pull requests.
 
-- `src/astro.js` — 軌道・可視条件・予報の計算
-- `src/app.js` — 画面、地図、取得処理
-- `src/style.css` — レスポンシブ画面
-- `tests/` — 単体テスト
+- `src/astro.js` — orbital, visibility and forecast calculations
+- `src/app.js` — interface, map and data fetching
+- `src/style.css` — responsive styling
+- `tests/` — unit tests
 
-## 外部サービス
+## External services
 
-Leaflet 1.9.4、satellite.js 5.0.0 を CDN から読み込みます。地図は CARTO / OpenStreetMap、軌道データは CelesTrak を利用します。各サービスの利用条件を確認してください。
+The app loads Leaflet 1.9.4 and satellite.js 5.0.0 from CDNs. It uses CARTO / OpenStreetMap map tiles and CelesTrak orbital data. Review the respective service terms before use.
 
