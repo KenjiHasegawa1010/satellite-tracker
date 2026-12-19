@@ -1,5 +1,7 @@
 # Satellite Tracker
 
+**日本語** · [English](README.en.md)
+
 衛星の現在位置、観測地点からの方位・仰角、肉眼可視の目安と通過予報を表示する静的 Web アプリです。
 
 ## 起動
@@ -42,3 +44,4 @@ npm run check
 ## 外部サービス
 
 Leaflet 1.9.4、satellite.js 5.0.0 を CDN から読み込みます。地図は CARTO / OpenStreetMap、軌道データは CelesTrak を利用します。各サービスの利用条件を確認してください。
+
