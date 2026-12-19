@@ -1,18 +1,44 @@
-# satellite-tracker
-A browser-based satellite tracker using TLE data, Leaflet, and satellite.js to estimate naked-eye visibility from an observer location.
+# Satellite Tracker
 
-## Features
-- Real-time satellite position tracking
-- Observer-based elevation, azimuth, and range calculation
-- Naked-eye visibility estimation
-- TLE-based orbit calculation
-- Sunlight and Earth-shadow checks
+衛星の現在位置、観測地点からの方位・仰角、肉眼可視の目安と通過予報を表示する静的 Web アプリです。
 
-## Tech Stack
-- HTML / CSS / JavaScript
-- Leaflet
-- satellite.js
-- CelesTrak TLE data
+## 起動
 
-## Notes
-This is a prototype using simplified astronomical calculations.
+Node.js 22 以降を用意し、リポジトリ直下で実行します。
+
+```sh
+npm start
+```
+
+ブラウザで http://localhost:8080 を開きます。外部ライブラリ、地図タイル、CelesTrak の取得にインターネット接続が必要です。
+
+## GitHub Pages
+
+リポジトリにこのフォルダーの内容を配置し、Settings → Pages → Build and deployment で「Deploy from a branch」を選択します。公開するブランチのルートを指定してください。ビルドは不要です。位置情報は HTTPS または localhost で利用できます。
+
+## 使い方
+
+衛星を選択すると CelesTrak から TLE を取得します。取得失敗時は再試行するか、軌道データ欄からチェックサム付き TLE を手動入力してください。手動入力は衛星選択を変更すると解除されます。観測地点は緯度・経度・高度（km）の入力または位置情報で設定できます。
+
+## 計算と制約
+
+衛星位置には satellite.js の SGP4 を使用します。太陽位置と地球影は近似です。可視候補は仰角 10° 以上、太陽高度 −6° 以下、地球影の外という条件で判定します。予報は 30 秒間隔で 24 時間を調べます。天候、衛星の明るさ、遮蔽物は考慮しません。実際の可視性は保証されません。古い TLE ほど誤差が増えます。
+
+位置情報はアプリから CelesTrak に送信しません。地図タイルの取得先には閲覧中の地図領域に対応するリクエストが送信されます。TLE はセッション内にのみキャッシュします。
+
+## 開発
+
+```sh
+npm run check
+```
+
+計算処理の単体テストと構文チェックを実行します。GitHub Actions でも push と pull request 時に実行します。
+
+- `src/astro.js` — 軌道・可視条件・予報の計算
+- `src/app.js` — 画面、地図、取得処理
+- `src/style.css` — レスポンシブ画面
+- `tests/` — 単体テスト
+
+## 外部サービス
+
+Leaflet 1.9.4、satellite.js 5.0.0 を CDN から読み込みます。地図は CARTO / OpenStreetMap、軌道データは CelesTrak を利用します。各サービスの利用条件を確認してください。

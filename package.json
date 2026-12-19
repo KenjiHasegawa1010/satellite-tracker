@@ -1,0 +1,12 @@
+{
+  "name": "satellite-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-based satellite observation dashboard",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/astro.js && node --check src/app.js && node --test",
+    "start": "node server.js"
+  }
+}
